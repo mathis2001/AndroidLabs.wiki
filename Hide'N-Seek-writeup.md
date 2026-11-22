@@ -149,12 +149,7 @@ The provider returns `FileNotFoundException` for an unused ID. The companion app
 
 ## Run the exploit app
 
-From `HideNSeek/instructor/exploit-app/`:
-
-```bash
-bash scripts/build-local.sh
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
+A pre-compiled solution can be downloaded at https://github.com/mathis2001/AndroidLabs/releases/download/Exploit-apps/org.hidenseek.exploit.apk
 
 Install the target app on the same device, then open **Vault Explorer**:
 
@@ -162,7 +157,7 @@ Install the target app on the same device, then open **Vault Explorer**:
 2. Tap **Scan all IDs** to try 1000–1099. The app stores every readable image and returns to a single scrollable gallery.
 3. Find the fictional national ID card and read the flag on its full image.
 
-The companion app requires no network permission. It demonstrates the cross-app read by keeping recovered PNGs in its own app storage.
+The exploit app requires no network permission. It demonstrates the cross-app read by keeping recovered PNGs in its own app storage.
 
 ## Root cause and repair
 
