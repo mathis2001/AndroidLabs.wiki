@@ -16,6 +16,12 @@ Attacker app
                   └─ repeat for IDs 1000–1099; save readable PNGs
 ```
 
+## Screenshots
+
+<img width="411" height="863" alt="Capture d’écran du 2026-11-27 21-49-25" src="https://github.com/user-attachments/assets/82b2d8be-d352-45bf-84e5-27c2eb933f03" />
+<img width="411" height="863" alt="Capture d’écran du 2026-11-27 21-49-44" src="https://github.com/user-attachments/assets/8473598c-67aa-473e-9db5-e6e2822446b6" />
+
+
 ## Stage 1: Reach the exported restore entry point
 
 The target's manifest exposes `RestoreActivity` to `ACTION_SEND`, while keeping the vault provider unexported:
@@ -158,6 +164,8 @@ Install the target app on the same device, then open **Vault Explorer**:
 3. Find the fictional national ID card and read the flag on its full image.
 
 The exploit app requires no network permission. It demonstrates the cross-app read by keeping recovered PNGs in its own app storage.
+
+<img width="411" height="863" alt="Capture d’écran du 2026-11-22 10-32-02" src="https://github.com/user-attachments/assets/93f288e9-a233-4aa4-bdea-dcfca4422e05" />
 
 ## Root cause and repair
 
