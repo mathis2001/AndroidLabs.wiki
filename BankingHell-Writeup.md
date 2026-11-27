@@ -5,7 +5,7 @@
 
 ## Bug 1: Open redirect via exported browsable intent
 
-The exported activity accepts ACTION_VIEW and CATEGORY_BROWSABLE links for northstar://offers. The caller controls its url query parameter. The local bank site has a partner-offer endpoint that returns an HTTP 302 to the caller-supplied link value. It checks only the scheme prefix, not the destination host.
+The exported activity accepts `ACTION_VIEW` and `CATEGORY_BROWSABLE` links for `northstar://offers`. The caller controls its url query parameter. The local bank site has a partner-offer endpoint that returns an HTTP 302 to the caller-supplied link value. It checks only the scheme prefix, not the destination host.
 
 **AndroidManifest.xml**
 
@@ -35,7 +35,7 @@ A direct deep link to this route is rejected by the activity's path check, so it
 
 ## Bug 2: Path traversal leads to WebView hijacking
 
-The activity validates the **raw URL string** with a /rewards/ prefix. The site later normalizes the path before routing it. The raw /rewards/../partners/offer path passes validation and resolves to /partners/offer.
+The activity validates the **raw URL string** with a /rewards/ prefix. The site later normalizes the path before routing it. The raw `/rewards/../partners/offer` path passes validation and resolves to `/partners/offer`.
 
 **MainActivity.java**
 
@@ -68,7 +68,7 @@ offerWeb.loadUrl(url);
 
 ## Bug 3: postMessage without origin validation
 
-The offers WebView allows window.open(). Its popup callback creates the private statement WebView, giving the attacker page a Window reference to which it can send messages.
+The offers WebView allows `window.open()`. Its popup callback creates the private statement WebView, giving the attacker page a Window reference to which it can send messages.
 
 **MainActivity.java**
 
@@ -80,7 +80,7 @@ The offers WebView allows window.open(). Its popup callback creates the private 
 }
 ~~~
 
-The statement page consumes message data without checking event.origin or event.source.
+The statement page consumes message data without checking `event.origin` or `event.source`.
 
 **statement.html**
 
@@ -92,11 +92,11 @@ window.addEventListener('message', function (event) {
 });
 ~~~
 
-The attacker-controlled offers page can send an html value with statement.postMessage({html: ...}, '*').
+The attacker-controlled offers page can send an html value with `statement.postMessage({html: ...}, '*')`.
 
 ## Bug 4: DOM XSS via postMessage leads to internal native bridge access
 
-The innerHTML assignment in Bug 3 is a DOM XSS sink. An injected img element with an onerror handler executes in the statement page. The app attaches StatementService only after the trusted statement URL loads, then reloads the page so JavaScript can call it.
+The `innerHTML` assignment in Bug 3 is a DOM XSS sink. An injected `img` element with an `onerror` handler executes in the statement page. The app attaches `StatementService` only after the trusted statement URL loads, then reloads the page so JavaScript can call it.
 
 **MainActivity.java**
 
@@ -129,7 +129,7 @@ The first WebView reports StatementService as undefined. The injected handler in
 
 ## End-to-end reproduction
 
-Save this as payload.html on a loopback or external server:
+Save this as `payload.html` on a loopback or external server:
 
 ~~~html
 <!doctype html>
