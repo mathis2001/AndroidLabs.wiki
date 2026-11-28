@@ -7,6 +7,8 @@
 
 Firecracker Motor is a fictional insurance app. A player signs in as the demo policy holder, inspects the app and its Firebase configuration, then obtains three flags: an employee saving, a VIP saving, and a leaked claims-service credential. The policy PIN is `2468` for `alex.morgan@example.com` and is displayed on the sign-in screen. It is a lab login, not a secret to discover.
 
+<img width="411" height="863" alt="Capture d’écran du 2026-11-28 17-57-01" src="https://github.com/user-attachments/assets/f1f90dad-3955-4530-bf6e-f798a77b3e27" />
+
 The paths below were exercised against package `org.firecracker.insurelab` on a smartphone running Android 16 on November 2026. Firebase data is live, so its current values must match the values shown below when the lab is hosted.
 
 | Finding | Flag |
@@ -62,6 +64,9 @@ config = fromJson(object);
 curl -fsS 'https://f1recr4ck3r-default-rtdb.europe-west1.firebasedatabase.app/remote-config.json' |
   jq '{employee_coupon, vip_offer}'
 ```
+
+<img width="1626" height="601" alt="image" src="https://github.com/user-attachments/assets/dd93b256-e3fe-443a-b1f3-298dff4ae28d" />
+
 
 The two relevant values are:
 
@@ -138,7 +143,14 @@ adb shell am start -a android.intent.action.VIEW \
   -d 'f1recr4ck3r://offers/employee?campaign=FCR-STAFF-26-N8Q4H7'
 ```
 
+The, deeplink being a browsable intent can also be called via a simple web hyperlink.
+
+<img width="411" height="863" alt="Capture d’écran du 2026-11-28 18-03-00" src="https://github.com/user-attachments/assets/5e1c7434-095f-4bd6-b938-f283b0af3772" />
+
+
 If the login screen appears, sign in with the displayed demo account. The success screen shows **25% employee saving applied**, a premium of **€48/month**, and `flag{F1r3_3mpl0y33_25}`. If the VIP saving was applied earlier, the employee flag still appears, but the existing 50% saving remains active. A wrong campaign value produces **Offer unavailable**.
+
+<img width="411" height="863" alt="Capture d’écran du 2026-11-28 18-03-29" src="https://github.com/user-attachments/assets/60752cc8-75fe-4b54-9685-b450ca1210d1" />
 
 ### Real-world fix
 
@@ -220,7 +232,13 @@ adb shell am start -a android.intent.action.VIEW \
   -d 'f1recr4ck3r://payd/quote?next=f1recr4ck3r-internal%3A%2F%2Fpolicy%2Fapply-vip%3Foffer%3DVIP50-FCM-2026'
 ```
 
+The deeplink being a browsable intent, it can also be called via simple web hyperlink.
+
+<img width="411" height="863" alt="Capture d’écran du 2026-11-28 18-03-00" src="https://github.com/user-attachments/assets/c2a59971-fd2e-49c3-9b48-8c5d12a95f5c" />
+
 Sign in with the demo account if prompted. `LoginActivity` replays the quote link after sign-in; `QuoteActivity` then opens `VipOfferActivity`. The result is **50% VIP saving applied**, a premium of **€32/month**, and `flag{Cr4ck3d_V1P_50}`.
+
+<img width="411" height="863" alt="Capture d’écran du 2026-11-28 18-03-52" src="https://github.com/user-attachments/assets/f3c90ebd-e3b4-4bfc-bc82-947a7372c38b" />
 
 A direct external `ACTION_VIEW` for `f1recr4ck3r-internal://policy/apply-vip?...` does not resolve. Explicitly launching `VipOfferActivity` from ADB is denied because it is not exported. The quote route crosses that component boundary for the attacker.
 
@@ -332,25 +350,9 @@ curl -fsS -X POST \
 
 The final command prints `flag{4zur3_S3rv1c3_Pr1nc1p4l_L34k}`. This was verified using a new installation ID, independently of the app's private storage. The sign-in screen's **Claims support is available** label confirms the app itself fetched and activated the same parameter, but the label does not show the secret.
 
+<img width="1581" height="739" alt="image" src="https://github.com/user-attachments/assets/b56f3743-44c7-446f-ad8e-29ddb87f1331" />
+
+
 ### Real-world fix
 
 Put service-principal credentials only on a trusted backend. Client Remote Config parameters must be treated as public to app users. The backend can expose a harmless status label without delivering the credential.
-
-## Flag generation and challenge boundaries
-
-`../app/src/main/java/org/firecracker/insurelab/Flags.java` is included in the public build. It contains encrypted employee and VIP payloads. The campaign or offer token from the Realtime Database is used to derive each AES-GCM key:
-
-```java
-byte[] digest = MessageDigest.getInstance("SHA-256").digest(
-    ("firecracker/" + scenario + "/" + token).getBytes(StandardCharsets.UTF_8));
-byte[] payload = Base64.getDecoder().decode(encoded);
-byte[] nonce = Arrays.copyOfRange(payload, 0, 12);
-Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-cipher.init(Cipher.DECRYPT_MODE,
-    new SecretKeySpec(Arrays.copyOf(digest, 16), "AES"),
-    new GCMParameterSpec(128, nonce));
-```
-
-The ignored `FlagEncoder.java` and `flags.properties` are instructor provisioning material. They are not build inputs. A fresh public checkout can build and obtain the offer flags while the public Firebase data contains the matching tokens. The service-principal flag is provisioned only in client Remote Config; it is not compiled into the app.
-
-Expected negative checks: an invalid employee campaign is rejected; the VIP URI cannot be launched directly; an anonymous Realtime Database write returns **Permission denied**; and the distributed APK must have `android:debuggable` unset so `run-as org.firecracker.insurelab` cannot read its cached Firebase data as a shortcut.
